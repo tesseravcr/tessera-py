@@ -647,6 +647,75 @@ def generate():
         },
     }
 
+    # ── Vector 8: Receipt with extensions ──────────────────────
+    r_ext = Receipt(
+        schema_version=1,
+        model_id=bytes(32),
+        verification_key_id=bytes(32),
+        input_hash=hashlib.sha256(b"extension test input").digest(),
+        output_hash=hashlib.sha256(b"extension test output").digest(),
+        proof=b"ext-proof",
+        public_inputs=b"",
+        proving_backend="ezkl-halo2",
+        timestamp=1714500000,
+        parent_receipts=[],
+        provenance_depth=0,
+        original_price=1500,
+        currency="USD-cents",
+        royalty_terms=RoyaltyTerms(
+            provider_royalty=500,
+            parent_royalty=300,
+            cascade=True,
+        ),
+        signature_scheme="ed25519",
+        extensions=[
+            Extension(type="metadata", data=b"agent-v1.2.0"),
+            Extension(type="capability", data=b"text-generation"),
+        ],
+    )
+    r_ext.provider = pub_a
+    r_ext.sign(KEY_A)
+
+    vectors["receipt_with_extensions"] = {
+        "description": "Receipt with two populated extensions — exercises non-empty extensions list serialisation",
+        "inputs": {
+            "schema_version": r_ext.schema_version,
+            "model_id": r_ext.model_id.hex(),
+            "verification_key_id": r_ext.verification_key_id.hex(),
+            "input_hash": r_ext.input_hash.hex(),
+            "output_hash": r_ext.output_hash.hex(),
+            "proof": base64.b64encode(r_ext.proof).decode(),
+            "public_inputs": base64.b64encode(r_ext.public_inputs).decode(),
+            "proving_backend": r_ext.proving_backend,
+            "timestamp": r_ext.timestamp,
+            "parent_receipts": [],
+            "provenance_depth": r_ext.provenance_depth,
+            "provider": r_ext.provider.hex(),
+            "original_price": r_ext.original_price,
+            "currency": r_ext.currency,
+            "royalty_terms": {
+                "provider_royalty": r_ext.royalty_terms.provider_royalty,
+                "parent_royalty": r_ext.royalty_terms.parent_royalty,
+                "cascade": r_ext.royalty_terms.cascade,
+            },
+            "signature_scheme": r_ext.signature_scheme,
+            "extensions": [
+                {
+                    "type": ext.type,
+                    "data": base64.b64encode(ext.data).decode(),
+                }
+                for ext in r_ext.extensions
+            ],
+        },
+        "expected": {
+            "canonical_bytes_hex": r_ext.canonical_bytes().hex(),
+            "canonical_bytes_length": len(r_ext.canonical_bytes()),
+            "receipt_id": r_ext.receipt_id.hex(),
+            "signature": base64.b64encode(r_ext.signature).decode(),
+            "signature_valid": r_ext.verify_signature(),
+        },
+    }
+
     # ── Write output ───────────────────────────────────────────
     output = {
         "_meta": {
