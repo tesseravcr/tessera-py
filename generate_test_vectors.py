@@ -673,7 +673,6 @@ def generate():
             Extension(type="capability", data=b"text-generation"),
         ],
     )
-    r_ext.provider = pub_a
     r_ext.sign(KEY_A)
 
     vectors["receipt_with_extensions"] = {
